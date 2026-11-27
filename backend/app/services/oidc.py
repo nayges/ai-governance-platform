@@ -25,7 +25,7 @@ class JWKSCache:
     def __init__(self, transport: httpx.BaseTransport | None = None):
         self.transport = transport
         self.keys: dict[str, jwt.PyJWK] = {}
-        self.fetched_at = 0.0
+        self.fetched_at: float | None = None  # None = never fetched (monotonic time can be small after boot)
         self.lock = threading.Lock()
 
     def _fetch(self, settings: Settings) -> None:
@@ -48,7 +48,7 @@ class JWKSCache:
 
     def get(self, kid: str, settings: Settings) -> jwt.PyJWK:
         with self.lock:
-            stale = time.monotonic() - self.fetched_at > settings.oidc_jwks_cache_s
+            stale = self.fetched_at is None or time.monotonic() - self.fetched_at > settings.oidc_jwks_cache_s
             if stale or kid not in self.keys:
                 self._fetch(settings)
             if kid not in self.keys:

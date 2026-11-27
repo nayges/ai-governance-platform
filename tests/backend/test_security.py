@@ -87,7 +87,7 @@ def test_oidc_adapter(clean_db, monkeypatch, idp):
             assert c.get("/api/me", headers={"Authorization": f"Bearer {bad}"}).status_code == 401
         assert state["calls"] == 1                       # JWKS cached
         state["fail"] = True
-        oidc._cache.fetched_at = 0                       # force refresh → outage → bounded retries → 401
+        oidc._cache.fetched_at = None                    # force refresh → outage → bounded retries → 401
         r = c.get("/api/me", headers={"Authorization": f"Bearer {token()}"})
         assert r.status_code == 401 and "JWKS unavailable" in r.json()["detail"]
         assert state["calls"] == 4
