@@ -30,6 +30,7 @@ function IncidentCard({ i, onChange }: { i: Incident; onChange: () => void }) {
   const [resolution, setResolution] = useState('')
   const [error, setError] = useState('')
   const canUpdate = me?.role === 'admin' || me?.role === 'reviewer' || me?.role === 'owner'
+  const canResolve = me?.role === 'admin' || me?.role === 'reviewer'
   const go = async (status: string) => { setError(''); try { await api.incidentStatus(i.id, status, resolution); onChange() } catch (e) { setError((e as Error).message) } }
   return (
     <article className="card" data-testid={`incident-${i.ref}`}>
@@ -41,8 +42,10 @@ function IncidentCard({ i, onChange }: { i: Incident; onChange: () => void }) {
       {canUpdate && i.status !== 'resolved' && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {i.status === 'open' && <button className="btn-secondary px-3 py-1 text-xs" onClick={() => go('investigating')}>Start investigating</button>}
-          <input aria-label={`Resolution for ${i.ref}`} className="input max-w-md py-1 text-xs" placeholder="Resolution (≥ 10 characters)" value={resolution} onChange={(e) => setResolution(e.target.value)} />
-          <button className="btn-primary px-3 py-1 text-xs" data-testid="resolve-incident" onClick={() => go('resolved')}>Resolve</button>
+          {canResolve ? <>
+            <input aria-label={`Resolution for ${i.ref}`} className="input max-w-md py-1 text-xs" placeholder="Resolution (≥ 10 characters)" value={resolution} onChange={(e) => setResolution(e.target.value)} />
+            <button className="btn-primary px-3 py-1 text-xs" data-testid="resolve-incident" onClick={() => go('resolved')}>Resolve</button>
+          </> : <span className="text-xs text-slate-500">A reviewer or admin resolves incidents.</span>}
         </div>
       )}
       {error && <div className="mt-2"><ErrorBox message={error} /></div>}
