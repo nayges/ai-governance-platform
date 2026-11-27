@@ -22,6 +22,21 @@ def migrate() -> None:
     command.upgrade(cfg, "head")
 
 
+def reset_demo(settings, confirm: str) -> int:
+    """TRUNCATE every table. Refused outside demo mode or when the typed database name does not match."""
+    from sqlalchemy import text
+    from . import models  # noqa: F401
+    engine = db.get_engine()
+    if settings.app_mode != "demo" or engine.url.database != confirm:
+        print(f"refused: reset-demo needs APP_MODE=demo and --confirm-database {engine.url.database}", file=sys.stderr)
+        return 1
+    names = ", ".join(t.name for t in db.Base.metadata.sorted_tables)
+    with engine.begin() as conn:  # TRUNCATE, because the audit table's trigger rejects DELETE
+        conn.execute(text(f"TRUNCATE {names} CASCADE"))
+    print(f"reset {engine.url.database}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m app.cli")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -33,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
     ex.add_argument("--out", required=True)
     sub.add_parser("reminders")
     sub.add_parser("metrics")
+    rs = sub.add_parser("reset-demo", help="Wipe ALL data (demo mode only). Used by the e2e suite.")
+    rs.add_argument("--confirm-database", required=True, help="Must equal the database name in DATABASE_URL")
     args = p.parse_args(argv)
     settings = get_settings()
     if args.cmd == "migrate":
@@ -40,6 +57,8 @@ def main(argv: list[str] | None = None) -> int:
         print("migrated")
         return 0
     migrate()
+    if args.cmd == "reset-demo":
+        return reset_demo(settings, args.confirm_database)
     from .services import audit, governance, seed
     with db.session_factory()() as s:
         if args.cmd == "seed":
