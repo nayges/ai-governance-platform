@@ -1,0 +1,12 @@
+{
+  "_note": "FICTIONAL personas for the demo. In demo mode the UI lets you act as any of them (no login).",
+  "users": [
+    {"id": "u-avery", "name": "Avery Chen", "email": "avery.chen@lumenridge.example", "role": "admin", "title": "AI Governance Lead"},
+    {"id": "u-priya", "name": "Priya Raman", "email": "priya.raman@lumenridge.example", "role": "owner", "title": "Head of Claims Analytics"},
+    {"id": "u-marcus", "name": "Marcus Bell", "email": "marcus.bell@lumenridge.example", "role": "owner", "title": "Director, Customer Experience"},
+    {"id": "u-lena", "name": "Lena Okafor", "email": "lena.okafor@lumenridge.example", "role": "owner", "title": "People Analytics Manager"},
+    {"id": "u-sofia", "name": "Sofia Alvarez", "email": "sofia.alvarez@lumenridge.example", "role": "reviewer", "title": "Model Risk Officer"},
+    {"id": "u-tomas", "name": "Tomás Novak", "email": "tomas.novak@lumenridge.example", "role": "reviewer", "title": "Privacy & Compliance Counsel"},
+    {"id": "u-jordan", "name": "Jordan Kim", "email": "jordan.kim@lumenridge.example", "role": "auditor", "title": "Internal Audit"}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "_note": "Risk templates instantiated from questionnaire answers. A template triggers when ANY listed condition holds (answer points ≥ min_points). Inherent score = likelihood × impact (1–25). Residual = inherent × (1 − 0.7 × share of mitigating controls that are implemented AND evidenced).",
+  "risks": [
+    {"key": "R-FAIRNESS", "title": "Unfair or discriminatory outcomes", "category": "fairness", "likelihood": 3, "impact": 5,
+     "when": [{"question": "q_decision", "min_points": 5}, {"question": "q_affected", "min_points": 4}],
+     "mitigations": ["C-FAIRNESS-TEST", "C-HUMAN-OVERSIGHT", "C-DATA-GOV"]},
+    {"key": "R-PRIVACY", "title": "Misuse or leakage of personal data", "category": "privacy", "likelihood": 3, "impact": 4,
+     "when": [{"question": "q_personal_data", "min_points": 2}], "mitigations": ["C-PIA", "C-DATA-GOV", "C-ACCESS"]},
+    {"key": "R-ACCURACY", "title": "Inaccurate or fabricated outputs", "category": "reliability", "likelihood": 4, "impact": 3,
+     "when": [{"question": "q_model_type", "min_points": 3}], "mitigations": ["C-EVAL", "C-HUMAN-OVERSIGHT", "C-TRANSPARENCY"]},
+    {"key": "R-INJECTION", "title": "Manipulation through untrusted input (e.g. prompt injection)", "category": "security", "likelihood": 3, "impact": 4,
+     "when": [{"question": "q_untrusted_input", "min_points": 2}], "mitigations": ["C-SECURITY-TEST", "C-MONITORING"]},
+    {"key": "R-AUTOMATION", "title": "Consequential decisions without human review", "category": "oversight", "likelihood": 3, "impact": 4,
+     "when": [{"question": "q_autonomy", "min_points": 4}], "mitigations": ["C-HUMAN-OVERSIGHT", "C-CONTEST"]},
+    {"key": "R-OPACITY", "title": "Outcomes cannot be explained to affected people", "category": "transparency", "likelihood": 3, "impact": 3,
+     "when": [{"question": "q_explainability", "min_points": 3}, {"question": "q_third_party", "min_points": 2}],
+     "mitigations": ["C-TRANSPARENCY", "C-DOCS", "C-VENDOR"]},
+    {"key": "R-VENDOR", "title": "Unannounced change or failure of a third-party model", "category": "supply_chain", "likelihood": 2, "impact": 3,
+     "when": [{"question": "q_third_party", "min_points": 1}], "mitigations": ["C-VENDOR", "C-MONITORING"]},
+    {"key": "R-DRIFT", "title": "Performance degradation over time (drift)", "category": "reliability", "likelihood": 3, "impact": 3,
+     "when": [{"question": "q_model_type", "min_points": 1}], "mitigations": ["C-MONITORING", "C-EVAL"]},
+    {"key": "R-SCALE", "title": "Errors repeated at scale before detection", "category": "operations", "likelihood": 2, "impact": 5,
+     "when": [{"question": "q_scale", "min_points": 3}], "mitigations": ["C-INCIDENT", "C-MONITORING"]},
+    {"key": "R-BIOMETRIC", "title": "Biometric misidentification or misuse", "category": "biometric", "likelihood": 3, "impact": 5,
+     "when": [{"question": "q_biometric", "min_points": 3}], "mitigations": ["C-PIA", "C-FAIRNESS-TEST", "C-HUMAN-OVERSIGHT"]},
+    {"key": "R-PROHIBITED", "title": "Potentially prohibited practice indicator", "category": "legal", "likelihood": 5, "impact": 5,
+     "when": [{"question": "q_biometric", "min_points": 5}, {"question": "q_manipulation", "min_points": 5}], "mitigations": ["C-LEGAL-REVIEW"]}
+  ]
+}
