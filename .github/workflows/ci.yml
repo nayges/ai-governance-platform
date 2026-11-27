@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: governance
+          POSTGRES_PASSWORD: governance_ci_only
+          POSTGRES_DB: governance_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U governance" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://governance:governance_ci_only@localhost:5432/governance_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r backend/requirements-dev.txt
+      - run: python -m pytest --cov=backend/app --cov-report=term-missing
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: governance
+          POSTGRES_PASSWORD: governance_ci_only
+          POSTGRES_DB: governance_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U governance" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://governance:governance_ci_only@localhost:5432/governance_e2e
+      PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r backend/requirements.txt
+      - run: npm ci
+        working-directory: frontend
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: tests/e2e
+      - run: npx playwright test governance.spec.ts
+        working-directory: tests/e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: tests/e2e/test-results
+
+  audit-integrity-demo:
+    # Seeds the fictional scenario via the CLI, verifies the hash chain, exports it and re-verifies the export
+    # offline with the stdlib-only verifier; then proves a tampered copy is rejected.
+    runs-on: ubuntu-latest
+    needs: [backend]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: governance
+          POSTGRES_PASSWORD: governance_ci_only
+          POSTGRES_DB: governance
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U governance" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://governance:governance_ci_only@localhost:5432/governance
+      SAMPLE_DATA_DIR: ${{ github.workspace }}/sample-data
+      AUDIT_EXPORT_SIGNING_KEY: governance_ci_only_signing_key
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m app.cli seed > /dev/null
+      - run: python -m app.cli metrics
+      - run: python -m app.cli verify-audit
+      - run: python -m app.cli export-audit --out /tmp/audit.jsonl
+      - run: python scripts/verify_export.py /tmp/audit.jsonl --key "$AUDIT_EXPORT_SIGNING_KEY"
+      - name: A tampered export must be rejected
+        run: |
+          sed '5s/"actor_id":"[^"]*"/"actor_id":"u-mallory"/' /tmp/audit.jsonl > /tmp/tampered.jsonl
+          if python scripts/verify_export.py /tmp/tampered.jsonl --manifest /tmp/audit.jsonl.manifest.json; then
+            echo "tampered export was accepted"; exit 1
+          fi
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan full git history with gitleaks
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks detect --source . --redact -v

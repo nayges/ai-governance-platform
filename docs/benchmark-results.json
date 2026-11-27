@@ -1,0 +1,52 @@
+{
+  "environment": {
+    "python": "3.13.5",
+    "machine": "x86_64",
+    "db": "local PostgreSQL",
+    "client": "in-process TestClient (no network)"
+  },
+  "seed_seconds": 1.09,
+  "endpoints": {
+    "GET /api/dashboard (15 systems, all metrics)": {
+      "p50_ms": 52.0,
+      "p95_ms": 56.9,
+      "n": 50
+    },
+    "GET /api/systems": {
+      "p50_ms": 3.8,
+      "p95_ms": 4.9,
+      "n": 50
+    },
+    "GET /api/systems/{SYS-002} (detail + gates)": {
+      "p50_ms": 16.8,
+      "p95_ms": 23.4,
+      "n": 50
+    },
+    "POST /api/assessments/preview": {
+      "p50_ms": 3.4,
+      "p95_ms": 4.9,
+      "n": 50
+    },
+    "POST approve, blocked by gates (409, rolled back)": {
+      "p50_ms": 7.2,
+      "p95_ms": 9.2,
+      "n": 50
+    },
+    "GET /api/audit/events?limit=200": {
+      "p50_ms": 9.5,
+      "p95_ms": 11.4,
+      "n": 50
+    }
+  },
+  "audit_append": {
+    "events": 2000,
+    "seconds": 1.37,
+    "events_per_s": 1460,
+    "note": "one advisory-locked append each, committed every 100"
+  },
+  "audit_verify": {
+    "events": 2385,
+    "seconds": 0.035,
+    "events_per_s": 67617
+  }
+}

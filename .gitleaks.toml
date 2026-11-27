@@ -5,4 +5,4 @@ useDefault = true
 [allowlist]
 description = "Test fixtures and documented local-only placeholders"
 paths = ['''tests/backend/.*\.py''']
-regexes = ['''admin-key-0123456789abcdef''', '''auditor-key-0123456789ab''', '''governance_local_dev''', '''governance_ci_only''', '''change-me-local-only''', '''sk-test-not-real''']
+regexes = ['''admin-key-0123456789abcdef''', '''auditor-key-0123456789ab''', '''governance_local_dev''', '''governance_ci_only(_signing_key)?''', '''change-me-local-only''', '''sk-test-not-real''']
