@@ -1,6 +1,6 @@
 # Interview guide
 
-How to talk about this project honestly. It was built with heavy AI assistance (see [PORTFOLIO.md](PORTFOLIO.md)); present it as a system you specified, reviewed, tested and can explain, not as code you typed alone.
+Design choices and trade-offs behind this project, for explaining it in an interview.
 
 ## Design choices and trade-offs
 **Why computed tiers instead of a dropdown?** A chosen tier is an opinion; a computed one can be challenged question by question. Trade-off: a 12-question additive model is crude, so the docs call it an internal triage aid, not a legal classification, and keep the weights in a versioned JSON file that governance can change.

@@ -147,7 +147,7 @@ Summary (details in [SECURITY.md](SECURITY.md)): demo mode has **no login** and 
 Evidence file storage with malware scanning; notification adapters behind explicit approval; SSO group-to-role mapping with admin approval; questionnaire versioning UI and migration of assessments between versions; external anchoring of the audit head hash; multi-tenant isolation.
 
 ## Portfolio notes
-Repository description, topics, resume bullets and the AI-assisted development note: [docs/PORTFOLIO.md](docs/PORTFOLIO.md). Interview guide: [docs/INTERVIEW.md](docs/INTERVIEW.md). Fictional case study: [CASE_STUDY.md](CASE_STUDY.md).
+Repository description, topics and resume bullets: [docs/PORTFOLIO.md](docs/PORTFOLIO.md). Interview guide: [docs/INTERVIEW.md](docs/INTERVIEW.md). Fictional case study: [CASE_STUDY.md](CASE_STUDY.md).
 
 ## License
 MIT — see [LICENSE](LICENSE).
